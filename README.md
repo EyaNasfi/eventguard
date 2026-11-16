@@ -76,6 +76,12 @@ Three things to try:
 
 Free Gemini tier: about 20 requests a day for Flash models, 15 a minute for Flash-Lite. One chat costs 3–17.
 
+### Troubleshooting
+
+- **Port 5678 already in use by another n8n** (a second Compose project, or a stand-alone n8n). Docker then starts our n8n *without* its port: `docker compose ps` shows `5678/tcp` instead of `127.0.0.1:5678->5678/tcp`, and the host gets "connection refused" (WinError 10061). Find the other one with `docker ps -a --filter publish=5678` and stop it, then recreate ours: `docker compose up -d --force-recreate n8n`. A plain restart keeps the missing port.
+- **n8n slow to start.** On a fresh volume n8n runs its database migrations first (about a minute), and reports healthy a few seconds before its REST routes exist. `agent.n8n_lab setup` waits up to 2 minutes for both. Wait for "Editor is now accessible" in `docker compose logs n8n`. `EAI_AGAIN api.n8n.io` lines are a harmless background task (the lab has no access to n8n's servers).
+- **Wrong account, or the password in `.env` does not work.** The owner account lives in the n8n volume, not in `.env`. To start over: `docker compose rm -sf n8n`, `docker volume rm eventguard_n8n_data`, empty `N8N_API_KEY=` in `.env`, then `docker compose up -d n8n` and run the setup lines above again from `agent.n8n_lab setup`.
+
 ## 6. Folders
 
 | Folder | What is inside |

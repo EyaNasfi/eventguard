@@ -169,16 +169,40 @@ def set_env_value(name: str, value: str, path: Path = ROOT / ".env") -> None:
     path.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 
-def setup_owner_and_key(env: dict[str, str], transport: httpx.BaseTransport | None = None) -> str:
+def wait_for_n8n(
+    http: httpx.Client, attempts: int = 60, pause: float = 2.0, sleep: Any = time.sleep
+) -> None:
+    """Wait (about 2 minutes by default) until n8n's REST routes answer.
+
+    Two slow-start cases are seen in this lab: the port refuses connections while n8n runs its
+    database migrations, and n8n reports healthy a few seconds before its REST routes exist
+    (2026-11-13: 404). Both are retried; anything else returns at once.
+    """
+    last = "no answer"
+    for _ in range(attempts):
+        try:
+            status = http.get("/rest/settings").status_code
+        except httpx.TransportError as exc:  # connection refused, reset, timeout
+            last = type(exc).__name__
+        else:
+            if status != 404:
+                return
+            last = "HTTP 404"
+        sleep(pause)
+    raise SystemExit(
+        f"n8n not reachable at {http.base_url} after {attempts * pause:.0f} s ({last}). "
+        "Is the container running with its port published? See README, Troubleshooting."
+    )
+
+
+def setup_owner_and_key(
+    env: dict[str, str], transport: httpx.BaseTransport | None = None, sleep: Any = time.sleep
+) -> str:
     """First start of a local n8n: create the owner account (fictional, from .env) and an API
     key, stored in .env as N8N_API_KEY. Safe to re-run: an existing owner or key is kept."""
     base = env.get("N8N_URL", "http://127.0.0.1:5678")
     http = httpx.Client(base_url=base, timeout=30, transport=transport)
-    # n8n reports healthy a few seconds before its REST routes exist (seen 2026-11-13: 404).
-    for _ in range(30):
-        if http.get("/rest/settings").status_code != 404:
-            break
-        time.sleep(2)
+    wait_for_n8n(http, sleep=sleep)
     owner = {
         "email": env["N8N_OWNER_EMAIL"],
         "firstName": "Lab",

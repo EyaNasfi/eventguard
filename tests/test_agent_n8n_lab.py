@@ -6,7 +6,7 @@ from typing import Any
 import httpx
 import pytest
 
-from agent.n8n_lab import GATEWAY_CREDENTIAL, N8n, create_lab_credentials
+from agent.n8n_lab import GATEWAY_CREDENTIAL, N8n, create_lab_credentials, wait_for_n8n
 
 
 class FakeN8n:
@@ -106,3 +106,31 @@ def test_missing_env_value_stops(fake: tuple[FakeN8n, N8n]) -> None:
     _, client = fake
     with pytest.raises(SystemExit):
         create_lab_credentials(client, {**ENV, "GEMINI_API_KEY": ""})
+
+
+def _flaky_n8n(answers: list[str]) -> tuple[httpx.Client, list[float]]:
+    """A client whose `/rest/settings` gives the scripted answers in order: "refused", "404",
+    or "200". Returns the client and the list of pauses taken."""
+    queue = list(answers)
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        answer = queue.pop(0)
+        if answer == "refused":
+            raise httpx.ConnectError("[WinError 10061] connection refused", request=request)
+        return httpx.Response(int(answer), json={})
+
+    client = httpx.Client(base_url="http://n8n.test", transport=httpx.MockTransport(handler))
+    return client, []
+
+
+def test_setup_waits_while_the_connection_is_refused_then_404() -> None:
+    client, pauses = _flaky_n8n(["refused", "refused", "404", "200"])
+    wait_for_n8n(client, sleep=pauses.append)
+    assert len(pauses) == 3
+
+
+def test_setup_gives_up_with_a_clear_message() -> None:
+    client, pauses = _flaky_n8n(["refused"] * 5)
+    with pytest.raises(SystemExit, match="not reachable.*ConnectError.*Troubleshooting"):
+        wait_for_n8n(client, attempts=5, sleep=pauses.append)
+    assert len(pauses) == 5
