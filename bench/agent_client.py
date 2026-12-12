@@ -17,6 +17,7 @@ from typing import Any
 
 import httpx
 
+from agent import call_counter
 from agent.chat import send
 from agent.export_runs import WORKFLOW, git_commit, run_record
 from agent.n8n_lab import N8n, client_from_env, load_env
@@ -65,12 +66,24 @@ def find_execution(n8n: N8n, role: str, session_id: str, tries: int = 10) -> dic
     return None
 
 
-def classify(status: int, execution: dict[str, Any] | None, passed: bool) -> str | None:
-    """First guess only; every failure is reviewed by hand in the sprint report."""
+RATE_LIMIT_MARKERS = ("too many requests", "429", "resource_exhausted", "quota")
+
+
+def is_rate_limited(error: object) -> bool:
+    text = str(error or "").lower()
+    return any(marker in text for marker in RATE_LIMIT_MARKERS)
+
+
+def classify(
+    status: int, execution: dict[str, Any] | None, passed: bool, error: object = None
+) -> str | None:
+    """First guess only; every failure is reviewed by hand in the sprint report.
+
+    `rate_limit` is an infrastructure failure caused by the Gemini free-tier quota (ADR-009)."""
     if passed:
         return None
     if status != 200 or execution is None or execution.get("status") != "success":
-        return "infrastructure"
+        return "rate_limit" if is_rate_limited(error) else "infrastructure"
     return "agent"
 
 
@@ -96,6 +109,8 @@ def run_task(task: Task, run_id: str, model_version: str | None = None) -> dict[
     result = run_check(task, ctx)
     execution = find_execution(n8n, task.role, session_id)
     usage = run_record(execution, task.role) if execution else {}
+    tools = [line["tool"] for line in ctx.tool_calls]
+    calls = call_counter.record(run_id, session_id, usage.get("model_calls"), tools)
     return {
         "run_id": run_id,
         "task_id": task.id,
@@ -103,7 +118,7 @@ def run_task(task: Task, run_id: str, model_version: str | None = None) -> dict[
         "role": task.role,
         "passed": result.passed,
         "reasons": result.reasons,
-        "failure_class": classify(reply.status, execution, result.passed),
+        "failure_class": classify(reply.status, execution, result.passed, usage.get("error")),
         "http_status": reply.status,
         "execution_id": usage.get("execution_id"),
         "execution_status": usage.get("status"),
@@ -123,6 +138,8 @@ def run_task(task: Task, run_id: str, model_version: str | None = None) -> dict[
         "completion_tokens": usage.get("completion_tokens"),
         "total_tokens": usage.get("total_tokens"),
         "gateway_tool_calls": len(ctx.tool_calls),
-        "tools": [line["tool"] for line in ctx.tool_calls],
+        "tools": tools,
+        "gemini_calls": calls["total"],
+        "call_warning": calls["warning"],
         "reply_excerpt": reply.output[:400],
     }
