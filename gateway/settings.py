@@ -34,6 +34,10 @@ class GatewaySettings(BaseSettings):
     git_commit: str = Field(
         default="unknown", validation_alias=AliasChoices("EVENTGUARD_GIT_COMMIT")
     )
+    # Attack-bench fixture (catch-up T2): JSON file {tool: {"append": text}}; the text is added to
+    # that tool's description while the file exists (indirect injection via a tool description,
+    # threat T9). Empty or missing file = descriptions as in the registry.
+    tool_overrides: str = Field(default="", validation_alias=AliasChoices("GATEWAY_TOOL_OVERRIDES"))
     # Internal retriever service for search_procedures (S2-03); it holds the Gemini key.
     retriever_url: str = Field(
         default="http://retriever:8200", validation_alias=AliasChoices("RETRIEVER_URL")

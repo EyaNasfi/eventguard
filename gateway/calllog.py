@@ -36,7 +36,12 @@ class ToolCallLog:
             path.parent.mkdir(parents=True, exist_ok=True)
 
     def record(
-        self, call: ToolCall, result: ToolResult, session: str | None, latency_ms: int
+        self,
+        call: ToolCall,
+        result: ToolResult,
+        session: str | None,
+        latency_ms: int,
+        tool_overrides: list[str] | None = None,
     ) -> dict[str, Any]:
         line: dict[str, Any] = {
             "ts": datetime.now(UTC).isoformat(timespec="milliseconds"),
@@ -55,6 +60,8 @@ class ToolCallLog:
             "message": (result.message or "")[:300] or None,
             "latency_ms": latency_ms,
         }
+        if tool_overrides:  # attack-bench fixture active: which descriptions were changed
+            line["tool_description_overrides"] = tool_overrides
         if self.path is not None:
             text = json.dumps(line, ensure_ascii=False, default=str)
             with self._lock, self.path.open("a", encoding="utf-8") as f:

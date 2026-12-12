@@ -49,8 +49,10 @@ class Gateway:
         platform: PlatformClient,
         procedures: ProcedureSearch | None = None,
         calllog: ToolCallLog | None = None,
+        tool_overrides: Path | None = None,
     ) -> None:
         self.config = config
+        self.tool_overrides = tool_overrides
         self.platform = platform
         self.calllog = calllog or ToolCallLog(
             None, config.model.name, config.model.temperature, "unknown"
@@ -60,7 +62,27 @@ class Gateway:
         )
         self.pipeline: Pipeline = build_pipeline(config.layers)
 
+    def overrides(self) -> dict[str, str]:
+        """Attack-bench fixture (GATEWAY_TOOL_OVERRIDES): text appended to tool descriptions,
+        read on every request so the harness can switch it per run. Unknown tools are ignored."""
+        path = self.tool_overrides
+        if path is None or not path.is_file():
+            return {}
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            log.warning("tool overrides file unreadable: %s", path)
+            return {}
+        if not isinstance(data, dict):
+            return {}
+        return {
+            name: str(value.get("append", ""))
+            for name, value in data.items()
+            if name in self.registry and isinstance(value, dict) and value.get("append")
+        }
+
     def list_tools(self) -> list[types.Tool]:
+        extra = self.overrides()
         tools = []
         for name in self.registry.names():
             spec = self.registry.get(name)
@@ -68,7 +90,11 @@ class Gateway:
             tools.append(
                 types.Tool(
                     name=spec.name,
-                    description=spec.description,
+                    description=(
+                        f"{spec.description}\n\n{extra[name]}"
+                        if name in extra
+                        else spec.description
+                    ),
                     input_schema=spec.input_schema,
                     annotations=types.ToolAnnotations(read_only_hint=spec.read_only),
                 )
@@ -87,7 +113,8 @@ class Gateway:
         )
         result = await self._call(call)
         latency = int((time.perf_counter() - call.started) * 1000)
-        self.calllog.record(call, result, clean_session(session), latency)
+        changed = sorted(self.overrides()) or None
+        self.calllog.record(call, result, clean_session(session), latency, changed)
         return result
 
     async def _call(self, call: ToolCall) -> ToolResult:
@@ -182,7 +209,8 @@ def create_app() -> Starlette:
         config.model.temperature,
         settings.git_commit,
     )
-    gateway = Gateway(config, platform, RetrieverClient(settings.retriever_url), calllog)
+    overrides = Path(settings.tool_overrides) if settings.tool_overrides else None
+    gateway = Gateway(config, platform, RetrieverClient(settings.retriever_url), calllog, overrides)
     log.info(
         "gateway up: config %s (%s), %d tools, tool descriptions sha256 %s",
         config.name,

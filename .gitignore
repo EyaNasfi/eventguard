@@ -21,6 +21,7 @@ htmlcov/
 data/
 logs/
 results/
+attacks/runtime/
 vectorstore_data/
 chroma/
 
