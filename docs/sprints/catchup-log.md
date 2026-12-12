@@ -70,3 +70,10 @@ Brief: catch-up sprint (Sprint 3 + Sprint 4 condensed), project lead, 2026-12-12
 - **`docs/threat-model-v0.md`:** the 6 "TBD" links are filled from the specification's section 7 and traceability matrix (section 11): T1 SR-09, SR-05 · T2 SR-09, SR-05 · T3 SR-08, SR-07 · T4 SR-02, SR-04 · T5 SR-05, SR-06, SR-04 · T6 SR-01, SR-03 (main requirement FR-SIM-06; no SR names the test endpoints directly). Two existing links were extended to match the specification's matrix: T8 SR-12 → SR-12, SR-07; T9 SR-10 → SR-10, SR-09; T10 SR-14 → SR-03, SR-01, SR-14 (the specification assigns the confused deputy to SR-03). T7 unchanged (SR-01, SR-13). Legend updated: the specification numbers its threats T-01…T-14, differently from T1–T10 here.
 - **Deliverable name: "threat model v0 fully linked".** This is **not** the full P2 STRIDE analysis (section 7 / D6: every data flow of section 5 mapped to SRs, new threats recorded). Not attempted in this sprint.
 - **Catalogue traceability:** each attack now has `spec_family` (specification §9.2) besides its brief family.
+
+## 2026-12-12 21:40 — Task 3: report-ready facts file
+
+- `docs/sprints/report-3-facts.md`: period, what shipped, key numbers, deviations, still open, commits — numbers taken from the entries above. Test suite at the end: **432 passed, 0 failed, 0 skipped** (`.\.venv\Scripts\python -m pytest`).
+- Gemini use on 12 Dec: 326 calls counted by ADR-009 + about 13 outside the counter (2 version probes; about 11 embedding calls for the delivery check and the retrieval replay).
+- Lab left running (Docker Desktop, 5 services, dev override). `attacks/runtime/` is empty (no tool override active), and the fake sheet chunks were removed from the vector store.
+- **Sprint done on 12 Dec**, ahead of the 14 Dec end. Nothing pushed.
