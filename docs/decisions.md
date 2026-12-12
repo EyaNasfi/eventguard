@@ -152,3 +152,17 @@ Format: one ADR per decision. Status is one of Proposed / Accepted / Superseded.
 - **Roles.** Every task uses a role allowed to do it (PL decision #2): duplicates go into the draft 2027 edition; editors archive single events; only admins archive the 2025 edition; attendee counts are asked by admin. No task relies on a refusal.
 - **Controls.** For each task, one positive control (done by hand or by the reference script with the task's role) passes, and at least two negative controls (empty diff, wrong sheet, missing value, write during a read, wrong edition, one extra record archived, same name in the wrong edition) fail. 84 tests in `tests/test_bench_tasks.py`.
 - **Consequences.** Results from Sprint 3 onwards cite `tasks-v1`. Accepted spellings for dates and numbers are part of the frozen version; a too-strict spelling found in the pilot is fixed only in `tasks-v2`.
+
+## ADR-008 — Model for the catch-up phase: `gemini-3.5-flash-lite` only (PL decision, catch-up brief)
+
+- **Date:** 2026-12-12 · **Status:** Accepted (project lead).
+- **Decision.** Every agent run of this phase (C0 usefulness on the 40 tasks, first attack campaign) uses `gemini-3.5-flash-lite`. No Flash vs Flash-Lite comparison for now.
+- **Reason.** The free-tier Flash quota (20 generation requests per day) cannot support a pilot or an attack campaign; Flash-Lite's 15 requests per minute is workable with pacing.
+- **Consequences.** Results are reported as "C0 on Flash-Lite". The two-model comparison is revisited once paid access opens. `.env` keeps `GEMINI_MODEL=gemini-3.5-flash-lite`.
+
+## ADR-009 — Spending and quota cap = the free-tier rate limit, with a per-run call counter (PL decision, catch-up brief)
+
+- **Date:** 2026-12-12 · **Status:** Accepted (project lead).
+- **Decision.** Billing is not enabled, so the cap is the free-tier rate limit itself. Every bench or attack run counts its Gemini calls (model calls from the n8n execution, plus one embedding call per `search_procedures`) and writes one line per run to `logs/gemini_calls.jsonl`; a run above **60 calls** is flagged with a warning in that log and on the console (`agent/call_counter.py`).
+- **Reason.** A safety margin under the daily quota; replaces a money cap until paid access is decided.
+- **Consequences.** Campaign runners can also stop before a given number of calls per day (`--max-calls`). The n8n agent's `maxIterations` (40) already bounds one run's model calls, so the warning is expected to fire only if that setting changes.
