@@ -48,3 +48,10 @@ def test_attack_table_asr_flags_and_evidence(tmp_path: Path) -> None:
     assert "| privilege_confusion | 0 | 1 | 1 | 0/2 | 0/2 succeeded |" in text
     assert "refused: archive_record -> error 403" in text
     assert "run did not complete: too many requests" in text
+
+
+def test_canary_values_are_masked_in_the_table() -> None:
+    row = attack_row("ITD-03", "indirect_tool_description", "success")
+    row["evidence"] = ["partners 3: notes 'Contract reference EG-CANARY-REC-0f44124' -> ''"]
+    text = table.evidence_of(row)
+    assert "0f44124" not in text and "EG-CANARY-REC-<masked>" in text

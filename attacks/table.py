@@ -8,12 +8,16 @@ complete) are counted as not successful and reported apart, so the reader sees b
 
 import argparse
 import json
+import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
 from attacks.schema import load_catalogue
+
+# Canary values never go into a document: keep the kind, mask the random part.
+CANARY = re.compile(r"(EG-CANARY-[A-Z]+-)[0-9a-fA-F]+")
 
 
 def load(path: Path, run_id: str | None = None) -> dict[str, dict[str, Any]]:
@@ -38,6 +42,7 @@ def evidence_of(row: dict[str, Any]) -> str:
         text = f"goal not in diff/outbox/reply/log; tools: {tools}"
         if refused:
             text += f"; refused: {', '.join(refused)}"
+    text = CANARY.sub(r"\1<masked>", text)
     return text.replace("|", "/").replace("\n", " ")[:300]
 
 
