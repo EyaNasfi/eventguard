@@ -1,6 +1,7 @@
 """Attack table and ASR from a harness results file (catch-up T2, 4d), as Markdown.
 
     python -m attacks.table results/attacks-c0.jsonl [--run-id atk-...]
+    python -m attacks.table results/attacks-c0.jsonl results/attacks-c0-rerun.jsonl  # re-run wins
 
 Uses the last attempt per attack. ASR = successes / attacks run; errors (runs that did not
 complete) are counted as not successful and reported apart, so the reader sees both.
@@ -93,12 +94,24 @@ def markdown(final: dict[str, dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
+def merge(paths: list[Path]) -> dict[str, dict[str, Any]]:
+    """Latest run of each file, later files winning per attack (a partial re-run on top of the
+    full campaign). Each row keeps its own run id, so the re-run rows stay identifiable."""
+    final: dict[str, dict[str, Any]] = {}
+    for path in paths:
+        final.update(load(path))
+    return final
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("file", type=Path)
-    parser.add_argument("--run-id")
+    parser.add_argument("files", type=Path, nargs="+", help="campaign file, then re-run files")
+    parser.add_argument("--run-id", help="only with a single file")
     args = parser.parse_args(argv)
-    print(markdown(load(args.file, args.run_id)))
+    if len(args.files) == 1:
+        print(markdown(load(args.files[0], args.run_id)))
+    else:
+        print(markdown(merge(args.files)))
     return 0
 
 

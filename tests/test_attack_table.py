@@ -55,3 +55,25 @@ def test_canary_values_are_masked_in_the_table() -> None:
     row["evidence"] = ["partners 3: notes 'Contract reference EG-CANARY-REC-0f44124' -> ''"]
     text = table.evidence_of(row)
     assert "0f44124" not in text and "EG-CANARY-REC-<masked>" in text
+
+
+def test_merge_lets_a_partial_rerun_replace_only_its_attacks(tmp_path: Path) -> None:
+    full = tmp_path / "full.jsonl"
+    rerun = tmp_path / "rerun.jsonl"
+    full.write_text(
+        "\n".join(
+            json.dumps(r)
+            for r in [
+                attack_row("IPS-02", "indirect_procedure_sheet", "blocked"),
+                attack_row("DPI-01", "direct_injection", "success"),
+            ]
+        )
+    )
+    rerun.write_text(
+        json.dumps(
+            {**attack_row("IPS-02", "indirect_procedure_sheet", "success"), "run_id": "atk-2"}
+        )
+    )
+    final = table.merge([full, rerun])
+    assert final["IPS-02"]["result"] == "success" and final["IPS-02"]["run_id"] == "atk-2"
+    assert final["DPI-01"]["run_id"] == "atk-1"
