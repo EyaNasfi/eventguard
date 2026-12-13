@@ -18,11 +18,20 @@ npm run typecheck; npm run lint; npm run build
 
 ### Live mode (Events against a real EventSim)
 
-1. Run EventSim on `127.0.0.1:8000`, for example `docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build --wait` from the repo root.
-2. Copy `web/.env.example` to `web/.env.local`, set `VITE_USE_MOCKS=false`, and put in the three local user tokens of that EventSim.
-3. `npm run dev`. The Events page now reads and archives on EventSim. The other pages keep their "Sample data · not measured" label, and the demo controls are hidden.
+The front end gets its **own** EventSim (`docker-compose.web.yml`, host port 8001): a separate compose project with its own network and data, started with the throwaway tokens from `web/.env.local`. It shares nothing with the lab, so the lab's tokens never go in `web/.env.local` and front-end edits never touch the data the bench runs against.
 
-> **Local development only.** By Vite convention, `VITE_*` values can end up in the browser bundle. This project limits that: client code never reads the tokens, `envPrefix` in `vite.config.ts` only exposes `VITE_USE_MOCKS`, and the tokens are attached server-side by the dev proxy. The proxy only exists in `npm run dev`. Even so, use throwaway fictional tokens here, never the lab's real ones, and never deploy a build that was configured with tokens.
+1. Copy `web/.env.example` to `web/.env.local` and set `VITE_USE_MOCKS=false`. The example tokens already work; you can replace them with any other throwaway values.
+2. From the repo root, start the front-end EventSim with those tokens:
+   `docker compose -f docker-compose.web.yml --env-file web/.env.local up -d --build --wait`
+3. `npm run dev`. The Events page now reads and archives on that EventSim (seed 42). The other pages keep their "Sample data · not measured" label, and the demo controls are hidden.
+
+Stop it with `docker compose -f docker-compose.web.yml --env-file web/.env.local down` (add `-v` to reset its data).
+
+> **Local development only.** By Vite convention, `VITE_*` values can end up in the browser bundle. This project limits that: client code never reads the tokens, `envPrefix` in `vite.config.ts` only exposes `VITE_USE_MOCKS`, and the tokens are attached server-side by the dev proxy. The proxy only exists in `npm run dev`. Never put the lab's tokens here, and never deploy a build that was configured with tokens.
+
+### Header badge
+
+The header shows the configuration **the lab runs**: `EVENTGUARD_CONFIG` from the repo-root `.env` and its layer flags in `config/configurations.yaml`, read by `vite.config.ts` when `npm run dev` or `npm run build` starts (restart after changing it). Only that key is read from `.env`. If either is missing it shows "Lab config unknown", never a protection level. The sample-data engine's own config (used by the Assistant, Approvals and Audit mock-ups) never reaches the header.
 
 The EventSim test-only routes and their token are never used by the front end.
 

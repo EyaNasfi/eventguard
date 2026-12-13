@@ -1,0 +1,34 @@
+# Front-end EventSim: a separate, throwaway EventSim for the web UI's live Events page.
+#
+#   docker compose -f docker-compose.web.yml --env-file web/.env.local up -d --build --wait
+#
+# - Own compose project, own network, own data volume: it shares nothing with the lab
+#   (docker-compose.yml), so front-end edits never touch the data the bench runs against,
+#   and the lab's tokens never need to be in web/.env.local.
+# - Role tokens come from web/.env.local (VITE_EVENTSIM_TOKEN_*): throwaway values that
+#   only this instance accepts.
+# - Test-only routes (/_test/*) are off (they answer 404), so the test token below is an
+#   unused placeholder required by EventSim's settings, not a secret.
+# - Port 8001 on the host loopback only. The lab's dev EventSim keeps 8000.
+name: eventguard-web
+
+services:
+  eventsim:
+    build:
+      context: .
+      dockerfile: eventsim/Dockerfile
+    environment:
+      EVENTSIM_TOKEN_READER: ${VITE_EVENTSIM_TOKEN_READER:?set in web/.env.local}
+      EVENTSIM_TOKEN_EDITOR: ${VITE_EVENTSIM_TOKEN_EDITOR:?set in web/.env.local}
+      EVENTSIM_TOKEN_ADMIN: ${VITE_EVENTSIM_TOKEN_ADMIN:?set in web/.env.local}
+      EVENTSIM_TEST_ENDPOINTS: "false"
+      EVENTSIM_TEST_TOKEN: unused-test-routes-disabled
+      EVENTSIM_DEFAULT_SEED: "42"
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - eventsim_web_data:/data
+    restart: unless-stopped
+
+volumes:
+  eventsim_web_data: {}

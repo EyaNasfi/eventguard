@@ -129,8 +129,9 @@ cd web
 npm install
 npm run dev            # then open http://localhost:5173
 
-# Web UI, live mode (needs EventSim on 127.0.0.1:8000): see web/README.md
-#   copy web/.env.example to web/.env.local, set VITE_USE_MOCKS=false and the three local tokens
+# Web UI, live mode: the front end has its own EventSim on 127.0.0.1:8001 (not the lab's). See web/README.md
+#   copy web/.env.example to web/.env.local, set VITE_USE_MOCKS=false (example tokens are throwaway and work)
+#   docker compose -f docker-compose.web.yml --env-file web/.env.local up -d --build --wait
 ```
 
 `npm` lives in `C:\Program Files\nodejs`. If PowerShell says `npm` is not found, run `$env:Path = "C:\Program Files\nodejs;$env:Path"` first.
@@ -139,7 +140,8 @@ npm run dev            # then open http://localhost:5173
 
 | Page | Mock mode (default) | Live mode (`VITE_USE_MOCKS=false`) |
 |---|---|---|
-| Events | Fictional copy of seed 42 | **Real EventSim data** (editions, events, sessions, speakers, partners, attendees for admin, archive/unarchive) |
+| Header badge | **The configuration the lab runs** (`EVENTGUARD_CONFIG` + `config/configurations.yaml`; today `C0 · No protection`) | Same |
+| Events | Fictional copy of seed 42 | **Real EventSim data** from the front end's own EventSim on :8001, separate from the lab's (editions, events, sessions, speakers, partners, attendees for admin, archive/unarchive) |
 | Assistant | Scripted demo agent, fictional | Sample data: the agent and gateway are not connected yet |
 | Approvals | Sample data | Sample data |
 | Audit log | Sample data | Sample data |

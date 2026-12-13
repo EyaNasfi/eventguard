@@ -17,7 +17,8 @@ import { USE_MOCKS } from '../../api';
 import { ROLES, type Role } from '../../api/types';
 import { cn } from '../../lib/cn';
 import { useApp } from '../../state/AppState';
-import { ConfigBadge } from './ConfigBadge';
+import { LAB_CONFIG } from '../../api/lab-config';
+import { LabConfigBadge } from './ConfigBadge';
 import { DemoGuide } from './DemoGuide';
 
 interface NavItem {
@@ -100,7 +101,7 @@ function NavRow({ item, pendingApprovals }: { item: NavItem; pendingApprovals: n
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { role, setRole, config, pendingApprovals, crumb } = useApp();
+  const { role, setRole, pendingApprovals, crumb } = useApp();
   const { pathname } = useLocation();
   const section = pathname.split('/')[1] ?? '';
   const primary = NAV.filter((n) => !n.later);
@@ -192,7 +193,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               ))}
             </select>
           </label>
-          <ConfigBadge config={config} />
+          <LabConfigBadge lab={LAB_CONFIG} />
         </div>
       </header>
 

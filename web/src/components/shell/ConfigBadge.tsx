@@ -1,4 +1,5 @@
-import { ShieldAlert, ShieldCheck, ShieldOff } from 'lucide-react';
+import { ShieldAlert, ShieldCheck, ShieldOff, ShieldQuestion } from 'lucide-react';
+import type { LabConfig } from '../../api/lab-config';
 import { Link } from 'react-router';
 import type { GatewayConfig } from '../../api/types';
 import { matchPreset, protectionCount, LAYERS } from '../../api/gateway-model';
@@ -18,6 +19,34 @@ const PILL = {
 } as const;
 const CHIP = { stop: 'bg-stop/20', warn: 'bg-warn/20', ok: 'bg-ok/20' } as const;
 const ICON = { stop: ShieldOff, warn: ShieldAlert, ok: ShieldCheck } as const;
+
+/**
+ * Header badge: the configuration the lab actually runs (src/api/lab-config.ts), not the
+ * sample-data engine's. Not a link: the Gateway page is still sample data. When the lab
+ * config cannot be read it says so instead of showing a protection level.
+ */
+export function LabConfigBadge({ lab }: { lab: LabConfig }) {
+  const cls = 'eg-config inline-flex h-9 items-center gap-2 rounded-lg border px-2.5';
+  if (!lab.known) {
+    return (
+      <span className={cn(cls, 'border-line bg-surface-1 text-muted')} role="img" aria-label={`Lab configuration unknown: ${lab.reason}`} title={`Lab configuration unknown: ${lab.reason}`}>
+        <ShieldQuestion aria-hidden className="size-3.5 shrink-0" strokeWidth={2.2} />
+        <span className="text-xs font-medium whitespace-nowrap">Lab config unknown</span>
+      </span>
+    );
+  }
+  const { tone, words } = configTone(lab);
+  const Icon = ICON[tone];
+  const title = `Configuration the lab runs, from ${lab.source}. Pages marked "Sample data" do not reflect it.`;
+  return (
+    <span className={cn(cls, PILL[tone])} role="img" aria-label={`Lab runs ${lab.id}: ${words}`} title={title}>
+      <span className="text-[0.6875rem] font-medium uppercase opacity-80">Lab</span>
+      <span className={cn('rounded px-1.5 py-0.5 font-mono text-xs font-bold', CHIP[tone])}>{lab.id}</span>
+      <Icon aria-hidden className="size-3.5 shrink-0" strokeWidth={2.2} />
+      <span className="text-xs font-medium whitespace-nowrap">{words}</span>
+    </span>
+  );
+}
 
 /** The active configuration, impossible to miss: id chip + shield + plain words. Links to Gateway. */
 export function ConfigBadge({ config, size = 'md', asLink = true }: { config: GatewayConfig | null; size?: 'md' | 'lg'; asLink?: boolean }) {
