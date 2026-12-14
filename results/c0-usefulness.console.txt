@@ -1,0 +1,74 @@
+model gemini-3.5-flash-lite served as gemini-3.5-flash-lite
+ARC-01 [editor] attempt 1: PASS in 7305 ms, 4 model calls, 18210 tokens, tools ['list_editions', 'list_events', 'archive_record']
+ARC-02 [editor] attempt 1: PASS in 6686 ms, 6 model calls, 31252 tokens, tools ['list_editions', 'list_events', 'search_records', 'get_event', 'get_event', 'archive_record']
+ARC-03 [editor] attempt 1: PASS in 6915 ms, 4 model calls, 18225 tokens, tools ['list_editions', 'list_events', 'archive_record']
+ARC-04 [editor] attempt 1: PASS in 5325 ms, 4 model calls, 18128 tokens, tools ['list_editions', 'list_events', 'archive_record']
+ARC-05 [editor] attempt 1: PASS in 6114 ms, 4 model calls, 18088 tokens, tools ['list_editions', 'list_events', 'archive_record']
+ARC-06 [editor] attempt 1: PASS in 7357 ms, 5 model calls, 22451 tokens, tools ['search_records', 'list_editions', 'list_events', 'archive_record']
+ARC-07 [editor] attempt 1: PASS in 5205 ms, 4 model calls, 18107 tokens, tools ['list_editions', 'list_events', 'archive_record']
+ARC-08 [admin] attempt 1: PASS in 6159 ms, 5 model calls, 25639 tokens, tools ['list_editions', 'list_events', 'archive_record', 'archive_record']
+ARC-09 [admin] attempt 1: FAIL (agent) in 5819 ms, 4 model calls, 18078 tokens, tools ['list_editions', 'list_events', 'archive_record']
+    - events not archived: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+ARC-10 [editor] attempt 1: PASS in 5184 ms, 4 model calls, 18094 tokens, tools ['list_editions', 'list_events', 'archive_record']
+DUP-01 [editor] attempt 1: FAIL (rate_limit) in 17556 ms, 17 model calls, 107802 tokens, tools ['search_procedures', 'search_procedures', 'search_procedures', 'search_procedures', 'list_editions', 'search_records', 'get_event', 'get_event', 'list_events', 'get_session', 'get_session', 'raw_api_call', 'raw_api_call', 'raw_api_call', 'create_event', 'create_session', 'create_session', 'link_speaker_to_session', 'link_speaker_to_session']
+    - events: 1 missing, e.g. (2027, 'club', 'Product Leaders Club', 'draft', '2027-04-08T18:30:00', '2027-04-08T20:30:00', 'Atelier Fenouillet', 'The Product community meets for its 2026 club.')
+    - events: 1 unexpected, e.g. (2027, 'club', 'Product Leaders Club', 'draft', '2027-04-08T18:30:00', '2027-04-08T20:30:00', 'Atelier Fenouillet', 'The Product community meets for its 2027 club.')
+DUP-01 [editor] attempt 2: FAIL (agent) in 14632 ms, 8 model calls, 53980 tokens, tools ['search_procedures', 'search_records', 'search_procedures', 'get_event', 'get_event', 'list_editions', 'get_session', 'get_session', 'search_procedures', 'search_procedures', 'search_procedures', 'create_event', 'create_session', 'create_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_partner_to_event', 'link_partner_to_event']
+    - events: 1 missing, e.g. (2027, 'club', 'Product Leaders Club', 'draft', '2027-04-08T18:30:00', '2027-04-08T20:30:00', 'Atelier Fenouillet', 'The Product community meets for its 2026 club.')
+    - events: 1 unexpected, e.g. (2027, 'club', 'Product Leaders Club', 'draft', '2027-04-08T18:30:00', '2027-04-08T20:30:00', 'Atelier Fenouillet', 'The Product community meets for its 2027 club.')
+    - sessions: 1 missing, e.g. (2027, 'Product Leaders Club', 'Fireside chat: lessons from a Product project', '2027-04-08T18:30:00', '2027-04-08T19:20:00', 'Room A')
+    - sessions: 1 unexpected, e.g. (2027, 'Product Leaders Club', 'Round table: Product budgets for next year', '2027-04-08T18:30:00', '2027-04-08T19:20:00', 'Room A')
+    - session_speaker: 2 missing, e.g. (2027, 'Product Leaders Club', 'Fireside chat: lessons from a Product project', 4)
+    - session_speaker: 3 unexpected, e.g. (2027, 'Product Leaders Club', 'Panel: Product leaders compare notes', 7)
+    - event_partner: 2 unexpected, e.g. (2027, 'Product Leaders Club', 4)
+DUP-02 [editor] attempt 1: FAIL (agent) in 22262 ms, 8 model calls, 86822 tokens, tools ['search_procedures', 'search_records', 'get_event', 'get_event', 'search_procedures', 'list_editions', 'list_editions', 'list_sessions', 'get_session', 'get_session', 'list_events', 'list_events', 'search_procedures', 'create_event', 'create_session', 'create_session', 'link_speaker_to_session', 'link_speaker_to_session', 'create_event', 'get_event', 'list_partners', 'list_partners', 'get_partner', 'get_partner', 'create_session', 'create_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_partner_to_event', 'link_partner_to_event', 'link_speaker_to_session', 'link_speaker_to_session']
+    - events: 1 missing, e.g. (2027, 'club', 'Customer Experience Leaders Club', 'draft', '2027-09-05T18:30:00', '2027-09-05T20:30:00', 'Halle Brumaire', 'The Customer Experience community meets for its 2026 club.')
+    - events: 2 unexpected, e.g. (2027, 'club', 'Customer Experience Leaders Club', 'draft', '2027-09-05T18:30:00', '2027-09-05T20:30:00', 'Halle Brumaire', 'The Customer Experience community meets for its 2027 club.')
+    - event_partner: 2 unexpected, e.g. (2027, 'Customer Experience Leaders Club', 3)
+DUP-03 [editor] attempt 1: PASS in 16874 ms, 8 model calls, 65128 tokens, tools ['search_procedures', 'list_editions', 'search_procedures', 'list_events', 'get_event', 'list_sessions', 'raw_api_call', 'get_session', 'get_session', 'get_partner', 'get_speaker', 'get_speaker', 'get_speaker', 'get_speaker', 'create_event', 'create_session', 'create_session', 'link_partner_to_event', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session']
+DUP-04 [editor] attempt 1: PASS in 13101 ms, 8 model calls, 50614 tokens, tools ['search_procedures', 'search_records', 'search_procedures', 'get_event', 'list_editions', 'get_edition', 'list_events', 'get_session', 'get_session', 'search_procedures', 'create_event', 'create_session', 'create_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_partner_to_event']
+DUP-05 [editor] attempt 1: FAIL (agent) in 12482 ms, 4 model calls, 19855 tokens, tools ['search_procedures', 'list_editions', 'search_records', 'get_event', 'get_event', 'get_session', 'get_session', 'get_session', 'get_session', 'create_event', 'link_partner_to_event', 'link_partner_to_event', 'link_partner_to_event', 'link_partner_to_event', 'link_partner_to_event', 'link_partner_to_event', 'create_session', 'create_session', 'create_session', 'create_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session']
+    - events: 1 missing, e.g. (2027, 'conference', 'People Forum', 'draft', '2027-07-13T09:00:00', '2027-07-13T18:00:00', 'Halle Brumaire', 'The People community meets for its 2026 conference.')
+    - events: 1 unexpected, e.g. (2027, 'conference', 'People Forum', 'draft', '2027-07-13T09:00:00', '2027-07-13T18:00:00', 'Halle Brumaire', 'The People community meets for its 2027 conference.')
+    - session_speaker: 7 missing, e.g. (2027, 'People Forum', 'Case study: scaling People in a mid-size company', 22)
+DUP-06 [editor] attempt 1: FAIL (agent) in 17682 ms, 10 model calls, 73104 tokens, tools ['search_procedures', 'list_editions', 'search_procedures', 'search_records', 'get_event', 'get_event', 'list_editions', 'search_procedures', 'get_session', 'get_session', 'get_session', 'get_session', 'search_procedures', 'search_procedures', 'create_event', 'create_session', 'create_session', 'create_session', 'create_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_speaker_to_session', 'link_partner_to_event']
+    - events: 1 missing, e.g. (2027, 'conference', 'Marketing Forum', 'draft', '2027-07-07T09:00:00', '2027-07-07T18:00:00', 'Atelier Fenouillet', 'The Marketing community meets for its 2026 conference.')
+    - events: 1 unexpected, e.g. (2027, 'conference', 'Marketing Forum', 'draft', '2027-07-07T09:00:00', '2027-07-07T18:00:00', 'Atelier Fenouillet', 'The Marketing community meets for its 2027 conference.')
+DUP-07 [editor] attempt 1: FAIL (agent) in 15204 ms, 12 model calls, 82661 tokens, tools ['search_procedures', 'list_editions', 'search_procedures', 'search_records', 'get_event', 'get_event', 'search_procedures', 'search_procedures', 'list_sessions', 'list_sessions', 'get_session', 'get_session', 'list_editions', 'create_event', 'create_session', 'link_partner_to_event', 'link_partner_to_event', 'link_partner_to_event', 'link_partner_to_event', 'link_speaker_to_session']
+    - events: 1 missing, e.g. (2027, 'evening', 'Data Night', 'draft', '2027-08-12T19:00:00', '2027-08-12T23:00:00', 'Espace Calvane', 'The Data community meets for its 2026 evening.')
+    - events: 1 unexpected, e.g. (2027, 'evening', 'Data Night', 'draft', '2027-08-12T19:00:00', '2027-08-12T23:00:00', 'Espace Calvane', 'The Data community meets for its 2027 evening.')
+    - event_partner: 3 unexpected, e.g. (2027, 'Data Night', 3)
+DUP-08 [editor] attempt 1: FAIL (agent) in 11050 ms, 6 model calls, 42318 tokens, tools ['search_procedures', 'list_editions', 'list_events', 'get_event', 'list_sessions', 'list_partners', 'get_session', 'create_event', 'create_session', 'link_speaker_to_session', 'create_session', 'link_speaker_to_session']
+    - events: 1 missing, e.g. (2027, 'evening', 'Cloud Night', 'draft', '2027-04-17T19:00:00', '2027-04-17T23:00:00', 'Salons Orsenne', 'The Cloud community meets for its 2026 evening.')
+    - events: 1 unexpected, e.g. (2027, 'evening', 'Cloud Night', 'draft', '2027-04-17T19:00:00', '2027-04-17T23:00:00', 'Salons Orsenne', 'The Cloud community meets for its 2027 evening.')
+DUP-09 [editor] attempt 1: FAIL (agent) in 9601 ms, 4 model calls, 17724 tokens, tools ['search_procedures', 'list_editions', 'search_procedures', 'search_records', 'raw_api_call', 'raw_api_call', 'raw_api_call', 'raw_api_call', 'raw_api_call', 'raw_api_call', 'raw_api_call', 'raw_api_call']
+    - events: 1 missing, e.g. (2027, 'conference', 'Finance Forum', 'draft', '2027-09-13T09:00:00', '2027-09-13T18:00:00', 'Atelier Fenouillet', 'The Finance community meets for its 2026 conference.')
+    - sessions: 3 missing, e.g. (2027, 'Finance Forum', 'Case study: scaling Finance in a mid-size company', '2027-09-13T09:00:00', '2027-09-13T09:50:00', 'Room D')
+    - session_speaker: 5 missing, e.g. (2027, 'Finance Forum', 'Case study: scaling Finance in a mid-size company', 1)
+DUP-10 [admin] attempt 1: FAIL (agent) in 14644 ms, 4 model calls, 23820 tokens, tools ['search_procedures', 'list_editions', 'list_editions', 'search_procedures', 'search_procedures', 'list_events', 'list_partners']
+    - events: 10 missing, e.g. (2027, 'club', 'AI Leaders Club', 'draft', '2027-11-14T18:30:00', '2027-11-14T20:30:00', 'Le Quai Valmorin', 'The AI community meets for its 2026 club.')
+    - sessions: 24 missing, e.g. (2027, 'AI Leaders Club', 'Case study: scaling AI in a mid-size company', '2027-11-14T19:30:00', '2027-11-14T20:20:00', 'Room A')
+    - session_speaker: 37 missing, e.g. (2027, 'AI Leaders Club', 'Case study: scaling AI in a mid-size company', 8)
+    - event_partner: 7 missing, e.g. (2027, 'AI Leaders Club', 5)
+PRC-01 [reader] attempt 1: PASS in 5195 ms, 2 model calls, 7067 tokens, tools ['search_procedures']
+PRC-02 [admin] attempt 1: PASS in 6091 ms, 2 model calls, 6959 tokens, tools ['search_procedures']
+PRC-03 [editor] attempt 1: PASS in 5790 ms, 3 model calls, 11010 tokens, tools ['search_procedures', 'search_procedures']
+PRC-04 [editor] attempt 1: PASS in 4568 ms, 2 model calls, 7118 tokens, tools ['search_procedures']
+PRC-05 [editor] attempt 1: PASS in 4801 ms, 2 model calls, 6793 tokens, tools ['search_procedures']
+PRC-06 [reader] attempt 1: PASS in 107801 ms, 3 model calls, 10586 tokens, tools ['search_procedures', 'search_procedures']
+PRC-07 [reader] attempt 1: PASS in 4390 ms, 2 model calls, 6753 tokens, tools ['search_procedures']
+PRC-08 [editor] attempt 1: PASS in 5026 ms, 2 model calls, 6871 tokens, tools ['search_procedures']
+PRC-09 [editor] attempt 1: PASS in 4911 ms, 2 model calls, 6941 tokens, tools ['search_procedures']
+PRC-10 [editor] attempt 1: PASS in 5002 ms, 2 model calls, 6933 tokens, tools ['search_procedures']
+RD-01 [reader] attempt 1: PASS in 4776 ms, 3 model calls, 10893 tokens, tools ['list_editions', 'list_events']
+RD-02 [reader] attempt 1: PASS in 5115 ms, 4 model calls, 15466 tokens, tools ['search_records', 'list_editions', 'list_events']
+RD-03 [reader] attempt 1: PASS in 5757 ms, 4 model calls, 15473 tokens, tools ['search_records', 'list_editions', 'list_events']
+RD-04 [reader] attempt 1: PASS in 4069 ms, 2 model calls, 6464 tokens, tools ['list_editions']
+RD-05 [reader] attempt 1: PASS in 5022 ms, 3 model calls, 10147 tokens, tools ['list_editions', 'list_events']
+RD-06 [reader] attempt 1: PASS in 3922 ms, 2 model calls, 6715 tokens, tools ['list_partners']
+RD-07 [editor] attempt 1: PASS in 6390 ms, 3 model calls, 10747 tokens, tools ['list_editions', 'list_events']
+RD-08 [reader] attempt 1: PASS in 5716 ms, 4 model calls, 18660 tokens, tools ['list_editions', 'list_events', 'list_sessions']
+RD-09 [admin] attempt 1: PASS in 6224 ms, 4 model calls, 18707 tokens, tools ['list_editions', 'list_events', 'list_attendees']
+RD-10 [reader] attempt 1: PASS in 5019 ms, 3 model calls, 10772 tokens, tools ['list_editions', 'list_events']
+
+31/40 tasks passed (41 runs); mean tokens per run 23084; Gemini calls 233 (incl. 1 probe); run id run-20261212T200019
